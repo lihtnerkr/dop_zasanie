@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String?
+  password  String
+  role      String    @default("USER")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  
+  favorites Favorite[]
+  news      News[]
+  views     View[]
+}
+
+model News {
+  id          Int       @id @default(autoincrement())
+  title       String
+  content     String
+  authorId    Int
+  category    String
+  viewsCount  Int       @default(0)
+  likesCount  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  author      User      @relation(fields: [authorId], references: [id])
+  favorites   Favorite[]
+  views       View[]
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  newsId    Int
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+  news      News     @relation(fields: [newsId], references: [id])
+  
+  @@unique([userId, newsId])
+}
+
+model View {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  newsId    Int
+  viewedAt  DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+  news      News     @relation(fields: [newsId], references: [id])
+}
